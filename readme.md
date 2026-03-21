@@ -22,7 +22,7 @@ https://api.freeapi.app/api/v1/public/youtube/videos
 2. Open with Live Server (VS Code recommended)
 
 ## 🌐 Live Demo
-(Add after deployment)
+(https://you-tube-videos-ui-api.vercel.app/)
 
 ---
 
