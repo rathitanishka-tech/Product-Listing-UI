@@ -1,51 +1,53 @@
-const container = document.getElementById("video-container");
+const container = document.getElementById("products-container");
+const searchInput = document.getElementById("searchInput");
 
-const url = "https://api.freeapi.app/api/v1/public/youtube/videos?page=1&limit=10&query=javascript";
+let allProducts = [];
 
-async function fetchVideos() {
+async function fetchProducts() {
   try {
-    const res = await fetch(url);
-    const result = await res.json();
+    const res = await fetch("https://api.freeapi.app/api/v1/public/randomproducts");
+    const data = await res.json();
 
-    const videos = result.data.data;
-
-    displayVideos(videos);
+    allProducts = data?.data?.data || [];
+    displayProducts(allProducts);
   } catch (err) {
-    console.error("Error fetching videos:", err);
+    console.error(err);
   }
 }
 
-function displayVideos(videos) {
+function displayProducts(products) {
   container.innerHTML = "";
 
-  videos.forEach(video => {
-    const snippet = video.items?.snippet || video.snippet;
-
-    const thumbnail = snippet.thumbnails?.high?.url || "";
-    const title = snippet.title;
-    const channel = snippet.channelTitle;
-
-    const views = video.statistics?.viewCount || "N/A";
-
+  products.forEach((p) => {
     const card = document.createElement("div");
-    card.classList.add("video-card");
+    card.className = "product-card";
 
     card.innerHTML = `
-      <img src="${thumbnail}" class="thumbnail"/>
+  <div class="badge">HOT</div>
 
-      <div class="video-info">
-        <img src="https://i.pravatar.cc/40" class="channel-icon"/>
+  <img src="${p.thumbnail}" class="product-image"/>
 
-        <div class="video-details">
-          <div class="title">${title}</div>
-          <div class="channel">${channel}</div>
-          <div class="meta">${views} views</div>
-        </div>
-      </div>
-    `;
+  <div class="product-title">${p.title}</div>
+
+  <div class="product-price">₹${p.price}</div>
+
+  <div class="product-rating">
+    ⭐ ${p.rating || "4.2"}
+  </div>
+`;
 
     container.appendChild(card);
   });
 }
 
-fetchVideos();
+searchInput.addEventListener("input", (e) => {
+  const value = e.target.value.toLowerCase();
+
+  const filtered = allProducts.filter(p =>
+    p.title.toLowerCase().includes(value)
+  );
+
+  displayProducts(filtered);
+});
+
+fetchProducts();
